@@ -12,7 +12,7 @@ const STAGES = {
     score: 375,
     streak: 3,
     cursor: { x: 424, y: 126 },
-    message: 'Found — oranges became limes. +150',
+    message: 'Found — limes snuck into the oranges. +150',
   },
   harbor: {
     scene: 1,

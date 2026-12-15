@@ -3,7 +3,7 @@
 // is the biggest number on screen — it is the heart of the game.
 
 import { PANEL, SCENES, VIEW } from './config.js';
-import { circle, fillRR, line, rr, text } from './paint.js';
+import { circle, fillRR, glow, gradRect, line, rr, text } from './paint.js';
 import { drawScene } from './scenes.js';
 import { formatTime, remaining } from './world.js';
 import { isMuted } from './audio.js';
@@ -49,9 +49,19 @@ function drawTopBar(ctx, game, now) {
   const state = game.state;
   const scene = state.scene;
   const left = remaining(game);
-  fillRR(ctx, 0, 0, VIEW.width, 96, 0, '#241739');
+  gradRect(ctx, 0, 0, VIEW.width, 96, '#33204e', '#1d1233');
+  for (let dx = 14; dx < VIEW.width; dx += 34) {
+    for (let dy = 12; dy < 96; dy += 26) {
+      circle(ctx, dx + (dy % 52 ? 9 : 0), dy, 1.7, 'rgba(255,217,138,.13)');
+    }
+  }
+  fillRR(ctx, 0, 93, VIEW.width, 3, 0, 'rgba(255,209,102,.55)');
   // title block
-  text(ctx, 'KEMBAR PASAR', 24, 30, 27, '#ffd98a', 'left');
+  glow(ctx, 150, 34, 90, 'rgba(255,190,110,.22)');
+  text(ctx, 'KEMBAR PASAR', 24, 30, 28, '#ffd98a', 'left');
+  line(ctx, 26, 47, 238, 47, 'rgba(255,209,102,.5)', 2);
+  circle(ctx, 246, 47, 3.4, '#ff8fa3');
+  circle(ctx, 258, 47, 3.4, '#7fd1c0');
   text(ctx, `${scene.place} · ${scene.name}`, 24, 64, 19, '#e8dcff', 'left', '400');
   text(ctx, `Scene ${game.sceneIndex + 1} of ${SCENES.length}`, 24, 84, 14, '#a794c8', 'left', '400');
   // the counter: huge, central, impossible to miss
@@ -59,11 +69,26 @@ function drawTopBar(ctx, game, now) {
   ctx.save();
   ctx.translate(640, 48);
   ctx.scale(pulse, pulse);
-  fillRR(ctx, -124, -42, 248, 84, 42, left === 0 ? '#2e7d4f' : '#d94f3d');
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,.5)';
+  ctx.shadowBlur = 18;
+  ctx.shadowOffsetY = 5;
+  const pill = ctx.createLinearGradient(0, -42, 0, 42);
+  if (left === 0) { pill.addColorStop(0, '#3f9e5f'); pill.addColorStop(1, '#256b40'); }
+  else { pill.addColorStop(0, '#e85d47'); pill.addColorStop(1, '#b23a2a'); }
+  ctx.fillStyle = pill;
+  rr(ctx, -124, -42, 248, 84, 42);
+  ctx.fill();
+  ctx.restore();
   ctx.strokeStyle = '#ffd98a';
   ctx.lineWidth = 3;
   rr(ctx, -124, -42, 248, 84, 42);
   ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,246,224,.4)';
+  ctx.lineWidth = 1.6;
+  rr(ctx, -116, -35, 232, 70, 35);
+  ctx.stroke();
+  glow(ctx, 0, -16, 74, 'rgba(255,230,170,.28)');
   text(ctx, left === 0 ? 'ALL FOUND!' : `${left} LEFT`, 0, -10, 40, '#fff6e0');
   // found pips inside the counter pill, one per difference
   const total = scene.differences.length;
@@ -127,8 +152,17 @@ function drawPanel(ctx, game, variant, originX, now, shakeX) {
   ctx.shadowColor = 'rgba(0,0,0,.5)';
   ctx.shadowBlur = 22;
   ctx.shadowOffsetY = 8;
-  fillRR(ctx, x - 5, y - 5, PANEL.width + 10, PANEL.height + 10, 14, '#3a2560');
+  const frame = ctx.createLinearGradient(0, y - 7, 0, y + PANEL.height + 7);
+  frame.addColorStop(0, '#4a3570');
+  frame.addColorStop(1, '#2c1e52');
+  ctx.fillStyle = frame;
+  rr(ctx, x - 7, y - 7, PANEL.width + 14, PANEL.height + 14, 16);
+  ctx.fill();
   ctx.restore();
+  ctx.strokeStyle = 'rgba(255,209,102,.65)';
+  ctx.lineWidth = 2;
+  rr(ctx, x - 7, y - 7, PANEL.width + 14, PANEL.height + 14, 16);
+  ctx.stroke();
   ctx.save();
   rr(ctx, x, y, PANEL.width, PANEL.height, 10);
   ctx.clip();
@@ -229,7 +263,12 @@ function drawLens(ctx, game, shakeX) {
 }
 
 function drawBottomBar(ctx, game, now) {
-  fillRR(ctx, 0, 612, VIEW.width, 108, 0, '#241739');
+  gradRect(ctx, 0, 612, VIEW.width, 108, '#2c1e52', '#1a1030');
+  for (let dx = 14; dx < VIEW.width; dx += 34) {
+    circle(ctx, dx, 624, 1.6, 'rgba(255,217,138,.12)');
+    circle(ctx, dx + 17, 708, 1.6, 'rgba(255,217,138,.12)');
+  }
+  fillRR(ctx, 0, 612, VIEW.width, 3, 0, 'rgba(255,209,102,.45)');
   // scene chips
   for (const chip of sceneChipRects()) {
     const active = chip.index === game.sceneIndex;
@@ -237,6 +276,11 @@ function drawBottomBar(ctx, game, now) {
     const locked = chip.index >= game.unlocked && !done;
     fillRR(ctx, chip.x, chip.y, chip.w, chip.h, 10,
       active ? '#d94f3d' : done ? '#2e7d4f' : locked ? '#372a52' : '#4a3570');
+    fillRR(ctx, chip.x, chip.y, chip.w, chip.h / 2, 10, 'rgba(255,255,255,.14)');
+    ctx.strokeStyle = active ? '#ffd98a' : 'rgba(255,217,138,.3)';
+    ctx.lineWidth = active ? 2.2 : 1.4;
+    rr(ctx, chip.x, chip.y, chip.w, chip.h, 10);
+    ctx.stroke();
     text(ctx, locked ? '🔒' : done ? '✓' : String(chip.index + 1),
       chip.x + chip.w / 2, chip.y + chip.h / 2 + 1, locked ? 15 : 19, '#fff6e0');
   }
@@ -256,6 +300,7 @@ function drawBottomBar(ctx, game, now) {
     const hover = game.mouse.screenX >= button.x && game.mouse.screenX <= button.x + button.w
       && game.mouse.screenY >= button.y && game.mouse.screenY <= button.y + button.h;
     fillRR(ctx, button.x, button.y, button.w, button.h, 19, hover ? '#5e4390' : '#3a2560');
+    fillRR(ctx, button.x + 4, button.y + 3, button.w - 8, button.h / 2 - 3, 15, 'rgba(255,255,255,.13)');
     ctx.strokeStyle = 'rgba(255,217,138,.4)';
     ctx.lineWidth = 1.5;
     rr(ctx, button.x, button.y, button.w, button.h, 19);
@@ -327,7 +372,10 @@ function drawOverlay(ctx, game, now) {
 }
 
 export function render(ctx, game, now) {
-  ctx.fillStyle = '#1b1230';
+  const bg = ctx.createRadialGradient(640, 330, 240, 640, 360, 860);
+  bg.addColorStop(0, '#2c1e52');
+  bg.addColorStop(1, '#150d28');
+  ctx.fillStyle = bg;
   ctx.fillRect(0, 0, VIEW.width, VIEW.height);
   const shakeX = now < game.shakeUntil ? Math.sin(now / 28) * 5 : 0;
   drawTopBar(ctx, game, now);

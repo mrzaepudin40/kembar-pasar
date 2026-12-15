@@ -11,9 +11,12 @@ A complete, original spot-the-difference game for the make.fun
 Two pictures, almost the same. One of them is lying. Hunt through six
 hand-painted-in-code twin scenes — **Morning Market**, **Harbor at Dawn**,
 **Rice Terraces**, **Old Book Street**, **The Glasshouse** and
-**Night Fair** — each hiding 8 to 12 designed differences: a sign that
-changed its mind, a cat that slipped away, an awning re-dyed overnight,
-a fountain statue that is suddenly a frog. Every name, scene and sound
+**Night Fair** — each hiding 8 to 12 designed differences buried in the crowd: a coffee
+price that crept up, one awning stripe re-dyed, a swapped hat band, a
+cat that slipped away, a fountain statue that is suddenly a frog. The
+panels are painted dense — cobbled squares, crowded stalls, hanging
+chillies, laundry lines, seedling shelves, ferris lights — so every
+corner rewards a long look. Every name, scene and sound
 is invented for this game; all art is drawn in code and all sound is
 synthesised with WebAudio. No network requests, no build step.
 
@@ -40,9 +43,11 @@ Or just open `game/index.html` in desktop Chrome.
 - **A counter you cannot miss:** the big red pill counts the differences
   still hiding, with a pip for every one; found differences get a gold
   ring and a green tick on both twins.
-- **Designed, not generated:** every difference is placed by hand — colour
-  swaps, vanished cats, repainted signs, missing ducks, a clock telling
-  another time — fair to find, easy to walk past.
+- **Designed, not generated:** every difference is placed by hand and
+  hidden small — one stripe, one price tag, one hat band, a vanished
+  cat, a clock telling another time — fair to find, easy to walk past.
+  A pixel check verifies each one changes the picture inside its click
+  radius and that the twins differ nowhere else.
 - **Rising difficulty:** later scenes hide more differences, hide them
   better, and give fewer hints and less time per find.
 - **Pressure and streaks:** a wrong click costs 5 seconds; consecutive
